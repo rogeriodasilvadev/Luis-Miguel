@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <title>ConexusParts - Loja Online</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>ConexusParts - Loja Online</h1>
+
+<!-- Cadastro de Fornecedor -->
+<form id="formCadastroFornecedor">
+  <h2>Cadastrar Fornecedor</h2>
+  <label>Nome: <input type="text" id="nomeFornecedor" required></label>
+  <label>Email: <input type="email" id="emailFornecedor" required></label>
+  <label>Senha: <input type="password" id="senhaFornecedor" required></label>
+  <label>CNPJ: <input type="text" id="cnpjFornecedor" required></label>
+  <label>Telefone: <input type="text" id="telefoneFornecedor" required></label>
+  <label>Endereço: <input type="text" id="enderecoFornecedor" required></label>
+  <button type="submit">Cadastrar</button>
+</form>
+
+
+
+
+
+<!-- Área de Clientes -->
+<div id="areaClientes">
+  <h2>Produtos Disponíveis para Clientes</h2>
+  <input type="text" id="buscaCliente" placeholder="Buscar produto por nome...">
+  <select id="filtroCategoria">
+    <option value="">Todas as categorias</option>
+    <option value="Motor">Motor</option>
+    <option value="Freios">Freios</option>
+    <option value="Suspensão">Suspensão</option>
+    <option value="Eletrônica">Eletrônica</option>
+    <option value="Outros">Outros</option>
+  </select>
+  <select id="ordenar">
+    <option value="">Ordenar por</option>
+    <option value="precoAsc">Preço Crescente</option>
+    <option value="precoDesc">Preço Decrescente</option>
+    <option value="quantidadeAsc">Quantidade Crescente</option>
+    <option value="quantidadeDesc">Quantidade Decrescente</option>
+  </select>
+  <div id="listaProdutosClientes"></div>
+</div>
+
+<script>
+  const fornecedores = [];
+  let fornecedorAtual = null;
+
+  const formCadastroFornecedor = document.getElementById("formCadastroFornecedor");
+  const formLogin = document.getElementById("formLogin");
+  const formProduto = document.getElementById("formProduto");
+  const areaProdutos = document.getElementById("areaProdutos");
+  const lista = document.getElementById("listaProdutos");
+  const busca = document.getElementById("busca");
+
+  const areaClientes = document.getElementById("areaClientes");
+  const listaClientes = document.getElementById("listaProdutosClientes");
+  const buscaCliente = document.getElementById("buscaCliente");
+  const filtroCategoria = document.getElementById("filtroCategoria");
+  const ordenar = document.getElementById("ordenar");
+
+  areaClientes.style.display = "block"; // Área de clientes sempre visível
+
+  // --- CADASTRO DE FORNECEDOR ---
+  formCadastroFornecedor.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const fornecedor = {
+      nome: document.getElementById("nomeFornecedor").value,
+      email: document.getElementById("emailFornecedor").value,
+      senha: document.getElementById("senhaFornecedor").value,
+      cnpj: document.getElementById("cnpjFornecedor").value,
+      telefone: document.getElementById("telefoneFornecedor").value,
+      endereco: document.getElementById("enderecoFornecedor").value,
+      produtos: []
+    };
+    fornecedores.push(fornecedor);
+    alert("Fornecedor cadastrado com sucesso!");
+    formCadastroFornecedor.reset();
+    formCadastroFornecedor.style.display = "none";
+    formLogin.style.display = "block";
+  });
+
+  // --- LOGIN ---
+  formLogin.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const email = document.getElementById("loginEmail").value;
+    const senha = document.getElementById("loginSenha").value;
+    const fornecedor = fornecedores.find(f => f.email === email && f.senha === senha);
+    if (fornecedor) {
+      fornecedorAtual = fornecedor;
+      alert("Login realizado com sucesso!");
+      formLogin.style.display = "none";
+      areaProdutos.style.display = "block";
+      exibirProdutos();
+      exibirProdutosClientes();
+    } else {
+      alert("Email ou senha inválidos!");
+    }
+  });
+
+  // --- CADASTRO / EDIÇÃO DE PRODUTOS ---
+  formProduto.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!fornecedorAtual) return;
+
+    const nome = document.getElementById("nome").value;
+    const descricao = document.getElementById("descricao").value;
+    const preco = parseFloat(document.getElementById("preco").value).toFixed(2);
+    const quantidade = document.getElementById("quantidade").value;
+    const categoria = document.getElementById("categoria").value;
+    const imagemInput = document.getElementById("imagem");
+    const editIndex = document.getElementById("editIndex").value;
+
+    const salvarProduto = (imagemURL = null) => {
+      if (editIndex) {
+        const produto = fornecedorAtual.produtos[editIndex];
+        produto.nome = nome;
+        produto.descricao = descricao;
+        produto.preco = preco;
+        produto.quantidade = quantidade;
+        produto.categoria = categoria;
+        if (imagemURL) produto.imagem = imagemURL;
+      } else {
+        if (!imagemURL) return alert("Selecione uma imagem do produto!");
+        const produto = { nome, descricao, preco, quantidade, categoria, imagem: imagemURL };
+        fornecedorAtual.produtos.push(produto);
+      }
+      exibirProdutos(busca.value);
+      exibirProdutosClientes(buscaCliente.value, filtroCategoria.value, ordenar.value);
+      resetarFormulario();
+    };
+
+    if (imagemInput.files.length > 0) {
+      const leitor = new FileReader();
+      leitor.onload = function(event) { salvarProduto(event.target.result); };
+      leitor.readAsDataURL(imagemInput.files[0]);
+    } else {
+      salvarProduto();
+    }
+  });
+
+  function resetarFormulario() {
+    formProduto.reset();
+    document.getElementById("editIndex").value = "";
+    document.querySelector("#formProduto button[type=submit]").textContent = "Cadastrar Produto";
+  }
+
+  // --- LISTAGEM FORNECEDOR ---
+  function exibirProdutos(filtro = "") {
+    lista.innerHTML = "";
+    fornecedorAtual.produtos
+      .filter(p => p.nome.toLowerCase().includes(filtro.toLowerCase()))
+      .forEach((p, index) => {
+        const div = document.createElement("div");
+        div.classList.add("produto");
+        div.innerHTML = `
+          <img src="${p.imagem}" alt="Imagem do produto">
+          <div class="info">
+            <h3>${p.nome}</h3>
+            <p><strong>Descrição:</strong> ${p.descricao}</p>
+            <p><strong>Preço:</strong> R$ ${p.preco}</p>
+            <p><strong>Quantidade:</strong> ${p.quantidade}</p>
+            <

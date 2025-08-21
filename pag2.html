@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body{
+            
+            text-align: center;
+            
+        }
+        div{
+            background-color: rgb(111, 109, 109);
+            padding: 15px;
+            
+        }
+    </style>
+</head>
+<body>
+    <!-- Login -->
+<div>   
+    <form id="formLogin">
+        <h2>Login do Fornecedor</h2>
+        <label>Email: <input type="email" id="loginEmail" required></label>
+        <label>Senha: <input type="password" id="loginSenha" required></label>
+        <button type="submit">Entrar</button>
+    </form>
+</div>  
+<script>
+    const form = document.getElementById("formLogin");
+
+    form.addEventListener("submit", function(event) {
+        event.preventDefault(); // impede de enviar automático
+
+        const email = document.getElementById("loginEmail").value;
+        const senha = document.getElementById("loginSenha").value;
+
+        // exemplo: login fixo
+        if (email === "teste@email.com" && senha === "1234") {
+            window.location.href = "pag3.html"; // vai pra próxima página
+        } else {
+            alert("Email ou senha incorretos!");
+        }
+    });
+</script>
+
+</body>
+</html>

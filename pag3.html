@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        #formProduto > label{
+            display:grid;
+            text-align: justify;
+            background-color: gray;
+            columns: 5 inline, vertical;
+            padding: 10px;
+            width: 100%;
+            max-width: 800px;
+            
+            
+        }
+        button{
+            padding: 10px;
+            background-color: gray;
+            color: white;
+            font-size: large;
+            display: block;
+            text-align: justify;
+            
+            
+        }
+        h2{
+            background-color: gray;
+            width: 100%;
+            max-width: 800px;
+            padding: 10px;
+            
+        }
+        h1{
+            background-color: gray;
+            width: 100%;
+            max-width: 800px;
+            padding: 10px;
+            margin: 0%;
+
+        }
+        body{
+            background-color: rgb(216, 214, 214);
+            border-radius: 10px;
+
+        }
+
+
+    </style>
+    
+</head>
+<body>
+    <!-- Área de Produtos do Fornecedor -->
+<div id="areaProdutos">
+  <h1>Gerenciar Produtos</h1>
+  <form id="formProduto">
+    <input type="hidden" id="editIndex">
+    <label>Nome da Peça: <input type="text" id="nome" required></label>
+    <label>Descrição: <textarea id="descricao" rows="3" required></textarea></label>
+    <label>Preço (R$): <input type="number" id="preco" step="0.01" required></label>
+    <label>Quantidade em estoque: <input type="number" id="quantidade" required></label>
+    <label>Categoria: 
+      <select id="categoria">
+        <option value="none"></option>
+        <option value="Motor">Motor</option>
+        <option value="Freios">Freios</option>
+        <option value="Suspensão">Suspensão</option>
+        <option value="Eletrônica">Eletrônica</option>
+        <option value="Outros">Outros</option>
+      </select>
+    </label>
+    <label>Imagem do produto: <input type="file" id="imagem" accept="image/*"></label>
+    <button type="submit">Cadastrar Produto</button>
+  </form>
+
+  <h2>Lista de Produtos do Fornecedor</h2>
+  <input type="text" id="busca" placeholder="Buscar produto por nome...">
+  <div id="listaProdutos"></div>
+</div>
+    
+</body>
+</html>
